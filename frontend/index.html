@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Modal Study Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Multi-Modal AI Study Assistant</h1>
+            <p class="subtitle">Your intelligent learning companion powered by Groq AI</p>
+            <div id="status-indicator" class="status-box">
+                <span class="status-dot"></span>
+                <span id="status-text">Checking connection...</span>
+            </div>
+        </header>
+
+        <main>
+            <!-- Input Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="text">📝 Text</button>
+                <button class="tab-btn" data-tab="pdf">📄 PDF</button>
+                <button class="tab-btn" data-tab="image">🖼️ Image</button>
+                <button class="tab-btn" data-tab="sql">🗄️ SQL Analytics</button>
+            </div>
+
+            <!-- Text Input Tab -->
+            <section id="text-tab" class="tab-content active">
+                <div class="input-group">
+                    <label for="text-input">Enter a topic or paste study material:</label>
+                    <textarea 
+                        id="text-input" 
+                        placeholder="Example: Explain binary search algorithm..."
+                        rows="5"
+                    ></textarea>
+                    
+                    <div class="options-row">
+                        <div class="option">
+                            <label for="difficulty">Difficulty:</label>
+                            <select id="difficulty">
+                                <option value="beginner">🟢 Beginner</option>
+                                <option value="intermediate" selected>🟡 Intermediate</option>
+                                <option value="advanced">🔴 Advanced</option>
+                            </select>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="gen-quiz"> Generate Quiz
+                            </label>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="gen-flashcards"> Generate Flashcards
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="analyze-text-btn" class="btn btn-primary">
+                        🚀 Analyze & Explain
+                    </button>
+                </div>
+            </section>
+
+            <!-- PDF Input Tab -->
+            <section id="pdf-tab" class="tab-content">
+                <div class="input-group">
+                    <label>Upload a PDF document:</label>
+                    <div class="upload-area" id="pdf-upload-area">
+                        <input type="file" id="pdf-input" accept=".pdf" hidden>
+                        <p>📄 Drop PDF here or <span class="upload-link">browse</span></p>
+                        <p class="upload-hint">Max 50MB • Text-based PDFs work best</p>
+                    </div>
+                    <div id="pdf-preview" class="file-preview"></div>
+                    
+                    <div class="options-row">
+                        <div class="option">
+                            <label for="pdf-difficulty">Difficulty:</label>
+                            <select id="pdf-difficulty">
+                                <option value="beginner">🟢 Beginner</option>
+                                <option value="intermediate" selected>🟡 Intermediate</option>
+                                <option value="advanced">🔴 Advanced</option>
+                            </select>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="pdf-quiz"> Generate Quiz
+                            </label>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="pdf-flashcards"> Generate Flashcards
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="analyze-pdf-btn" class="btn btn-primary" disabled>
+                        📄 Analyze PDF
+                    </button>
+                </div>
+            </section>
+
+            <!-- Image Input Tab -->
+            <section id="image-tab" class="tab-content">
+                <div class="input-group">
+                    <label>Upload an image (notes, diagrams, screenshots):</label>
+                    <div class="upload-area" id="image-upload-area">
+                        <input type="file" id="image-input" accept=".png,.jpg,.jpeg,.webp" hidden>
+                        <p>🖼️ Drop image here or <span class="upload-link">browse</span></p>
+                        <p class="upload-hint">PNG, JPG, WEBP • Works best with text content</p>
+                    </div>
+                    <div id="image-preview" class="file-preview"></div>
+                    
+                    <label for="image-description" style="margin-top: 1rem;">📝 Describe what's in the image (required for best results):</label>
+                    <textarea 
+                        id="image-description" 
+                        placeholder="Example: This image shows a diagram of photosynthesis with labels for chloroplast, sunlight, CO2, and O2..."
+                        rows="3"
+                        style="margin-bottom: 1rem;"
+                    ></textarea>
+                    
+                    <div class="options-row">
+                        <div class="option">
+                            <label for="image-difficulty">Difficulty:</label>
+                            <select id="image-difficulty">
+                                <option value="beginner">🟢 Beginner</option>
+                                <option value="intermediate" selected>🟡 Intermediate</option>
+                                <option value="advanced">🔴 Advanced</option>
+                            </select>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="image-quiz"> Generate Quiz
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="analyze-image-btn" class="btn btn-primary" disabled>
+                        🖼️ Analyze Image
+                    </button>
+                </div>
+            </section>
+
+            <!-- SQL Analytics Tab -->
+            <section id="sql-tab" class="tab-content">
+                <div class="sql-header">
+                    <h3>🗄️ AI Data & SQL Study Companion</h3>
+                    <p class="sql-subtitle">Upload your data → Ask questions in plain English → Get SQL + Analytics + Business Insights</p>
+                </div>
+                
+                <!-- Dataset Upload Section -->
+                <div class="dataset-upload-section">
+                    <div class="upload-header">
+                        <h4>📂 Step 1: Upload Your Dataset</h4>
+                        <span id="dataset-status" class="dataset-status not-loaded">No dataset loaded</span>
+                    </div>
+                    
+                    <div id="upload-area" class="upload-area">
+                        <input type="file" id="dataset-file" accept=".csv,.xlsx,.xls" hidden>
+                        <div class="upload-content">
+                            <span class="upload-icon">📁</span>
+                            <p>Drag & drop a CSV or Excel file here</p>
+                            <p class="upload-hint">or click to browse</p>
+                            <p class="upload-formats">Supported formats: .csv, .xlsx, .xls</p>
+                        </div>
+                    </div>
+                    
+                    <div id="dataset-info" class="dataset-info hidden">
+                        <div class="dataset-info-header">
+                            <span class="dataset-name" id="dataset-name"></span>
+                            <button id="clear-dataset" class="btn-small btn-danger">✕ Clear</button>
+                        </div>
+                        <div class="dataset-stats">
+                            <span id="dataset-rows">Rows: --</span>
+                            <span id="dataset-cols">Columns: --</span>
+                        </div>
+                        
+                        <!-- Detected Schema Display -->
+                        <div class="schema-categories">
+                            <div class="schema-category" id="numeric-cols-section">
+                                <span class="category-label">📈 Numeric</span>
+                                <div class="category-chips" id="numeric-columns"></div>
+                            </div>
+                            <div class="schema-category" id="date-cols-section">
+                                <span class="category-label">📅 Date</span>
+                                <div class="category-chips" id="date-columns"></div>
+                            </div>
+                            <div class="schema-category" id="text-cols-section">
+                                <span class="category-label">📝 Text</span>
+                                <div class="category-chips" id="text-columns"></div>
+                            </div>
+                            <div class="schema-category" id="id-cols-section">
+                                <span class="category-label">🔑 ID/Key</span>
+                                <div class="category-chips" id="id-columns"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Query Section (disabled until dataset uploaded) -->
+                <div id="query-section" class="query-section disabled">
+                    <h4>🔍 Step 2: Ask Questions About Your Data</h4>
+                    
+                    <div class="input-group">
+                        <label for="sql-question">Ask a question about the data:</label>
+                        <textarea 
+                            id="sql-question" 
+                            placeholder="Upload a dataset first, then ask questions like: 'Show me the top 10 rows' or 'What is the average value?'"
+                            rows="3"
+                            disabled
+                        ></textarea>
+                    </div>
+                    
+                    <div class="sample-questions">
+                        <p><strong>💡 Try these:</strong></p>
+                        <div class="sample-buttons" id="sample-questions-container">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="options-row">
+                        <div class="option">
+                            <label for="sql-difficulty">SQL Difficulty:</label>
+                            <select id="sql-difficulty" disabled>
+                                <option value="beginner">🟢 Beginner (Simple queries)</option>
+                                <option value="intermediate" selected>🟡 Intermediate (JOINs, GROUP BY)</option>
+                                <option value="advanced">🔴 Advanced (Window functions)</option>
+                            </select>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="show-chart" checked disabled> Generate Chart
+                            </label>
+                        </div>
+                        <div class="option">
+                            <label>
+                                <input type="checkbox" id="explain-sql" checked disabled> Explain SQL
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button id="run-sql-query" class="btn btn-primary" disabled>
+                        🔍 Analyze Data
+                    </button>
+                    
+                    <div class="no-dataset-message" id="no-dataset-message">
+                        ⚠️ Please upload a dataset above before asking questions
+                    </div>
+                </div>
+                
+                <div class="schema-toggle">
+                    <details>
+                        <summary>📋 View Dataset Schema</summary>
+                        <pre id="schema-content">Upload a dataset to see its schema...</pre>
+                    </details>
+                </div>
+            </section>
+
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>AI is thinking...</p>
+            </div>
+
+            <!-- Response Section -->
+            <section id="response-section" class="response-section hidden">
+                <h2>📖 AI Response</h2>
+                
+                <!-- Explanation -->
+                <div id="explanation-card" class="response-card hidden">
+                    <h3>💡 Explanation</h3>
+                    <div id="explanation-content"></div>
+                </div>
+                
+                <!-- Key Points -->
+                <div id="keypoints-card" class="response-card hidden">
+                    <h3>🎯 Key Points</h3>
+                    <ul id="keypoints-list"></ul>
+                </div>
+                
+                <!-- Quiz -->
+                <div id="quiz-card" class="response-card hidden">
+                    <h3>❓ Quiz</h3>
+                    <div id="quiz-content"></div>
+                </div>
+                
+                <!-- Flashcards -->
+                <div id="flashcards-card" class="response-card hidden">
+                    <h3>🃏 Flashcards</h3>
+                    <div id="flashcards-content"></div>
+                </div>
+                
+                <!-- Raw JSON (collapsible) -->
+                <details class="raw-response">
+                    <summary>View Raw JSON Response</summary>
+                    <pre id="raw-json"></pre>
+                </details>
+            </section>
+            
+            <!-- SQL Response Section -->
+            <section id="sql-response-section" class="response-section hidden">
+                <h2>📊 SQL Analytics Results</h2>
+                
+                <!-- Business Insight -->
+                <div id="sql-insight-card" class="response-card">
+                    <h3>💼 Business Insight</h3>
+                    <div id="sql-insight-content" class="insight-content"></div>
+                </div>
+                
+                <!-- Generated SQL -->
+                <div id="sql-query-card" class="response-card">
+                    <h3>🗄️ Generated SQL</h3>
+                    <pre id="sql-query-content" class="sql-code"></pre>
+                    <div id="sql-explanation" class="sql-explanation"></div>
+                </div>
+                
+                <!-- Learning Tip -->
+                <div id="sql-learning-card" class="response-card hidden">
+                    <h3>📚 Learning Tip</h3>
+                    <div id="sql-learning-content"></div>
+                </div>
+                
+                <!-- Chart -->
+                <div id="sql-chart-card" class="response-card hidden">
+                    <h3>📈 Visualization</h3>
+                    <div id="sql-chart-container">
+                        <img id="sql-chart-image" alt="Data visualization" />
+                    </div>
+                </div>
+                
+                <!-- Data Table -->
+                <div id="sql-data-card" class="response-card">
+                    <h3>📋 Data Results <span id="sql-row-count" class="row-count"></span></h3>
+                    <div id="sql-data-table-container" class="table-container">
+                        <table id="sql-data-table">
+                            <thead id="sql-table-head"></thead>
+                            <tbody id="sql-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Stats Summary -->
+                <div id="sql-stats-card" class="response-card hidden">
+                    <h3>📊 Statistics</h3>
+                    <div id="sql-stats-content"></div>
+                </div>
+                
+                <!-- Raw JSON -->
+                <details class="raw-response">
+                    <summary>View Raw JSON Response</summary>
+                    <pre id="sql-raw-json"></pre>
+                </details>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by <strong>Groq AI</strong> • Built with <strong>FastAPI</strong></p>
+        </footer>
+    </div>
+
+    <script>
+        // ========================
+        // Configuration
+        // ========================
+        const API_BASE = 'http://127.0.0.1:8003';
+        
+        // ========================
+        // DOM Elements
+        // ========================
+        const elements = {
+            statusText: document.getElementById('status-text'),
+            statusIndicator: document.getElementById('status-indicator'),
+            loading: document.getElementById('loading'),
+            responseSection: document.getElementById('response-section'),
+            // Text
+            textInput: document.getElementById('text-input'),
+            difficulty: document.getElementById('difficulty'),
+            genQuiz: document.getElementById('gen-quiz'),
+            genFlashcards: document.getElementById('gen-flashcards'),
+            analyzeTextBtn: document.getElementById('analyze-text-btn'),
+            // PDF
+            pdfInput: document.getElementById('pdf-input'),
+            pdfUploadArea: document.getElementById('pdf-upload-area'),
+            pdfPreview: document.getElementById('pdf-preview'),
+            pdfDifficulty: document.getElementById('pdf-difficulty'),
+            pdfQuiz: document.getElementById('pdf-quiz'),
+            pdfFlashcards: document.getElementById('pdf-flashcards'),
+            analyzePdfBtn: document.getElementById('analyze-pdf-btn'),
+            // Image
+            imageInput: document.getElementById('image-input'),
+            imageUploadArea: document.getElementById('image-upload-area'),
+            imagePreview: document.getElementById('image-preview'),
+            imageDifficulty: document.getElementById('image-difficulty'),
+            imageQuiz: document.getElementById('image-quiz'),
+            analyzeImageBtn: document.getElementById('analyze-image-btn'),
+            // Response cards
+            explanationCard: document.getElementById('explanation-card'),
+            explanationContent: document.getElementById('explanation-content'),
+            keypointsCard: document.getElementById('keypoints-card'),
+            keypointsList: document.getElementById('keypoints-list'),
+            quizCard: document.getElementById('quiz-card'),
+            quizContent: document.getElementById('quiz-content'),
+            flashcardsCard: document.getElementById('flashcards-card'),
+            flashcardsContent: document.getElementById('flashcards-content'),
+            rawJson: document.getElementById('raw-json'),
+            // SQL Analytics
+            sqlQuestion: document.getElementById('sql-question'),
+            sqlDifficulty: document.getElementById('sql-difficulty'),
+            showChart: document.getElementById('show-chart'),
+            explainSql: document.getElementById('explain-sql'),
+            runSqlBtn: document.getElementById('run-sql-query'),
+            schemaContent: document.getElementById('schema-content'),
+            sampleQuestionsContainer: document.getElementById('sample-questions-container'),
+            // Dataset Upload
+            datasetFile: document.getElementById('dataset-file'),
+            uploadArea: document.getElementById('upload-area'),
+            datasetStatus: document.getElementById('dataset-status'),
+            datasetInfo: document.getElementById('dataset-info'),
+            datasetName: document.getElementById('dataset-name'),
+            datasetRows: document.getElementById('dataset-rows'),
+            datasetCols: document.getElementById('dataset-cols'),
+            clearDatasetBtn: document.getElementById('clear-dataset'),
+            querySection: document.getElementById('query-section'),
+            noDatasetMessage: document.getElementById('no-dataset-message'),
+            // Schema category elements
+            numericColumns: document.getElementById('numeric-columns'),
+            dateColumns: document.getElementById('date-columns'),
+            textColumns: document.getElementById('text-columns'),
+            idColumns: document.getElementById('id-columns'),
+            numericColsSection: document.getElementById('numeric-cols-section'),
+            dateColsSection: document.getElementById('date-cols-section'),
+            textColsSection: document.getElementById('text-cols-section'),
+            idColsSection: document.getElementById('id-cols-section'),
+            // SQL Response
+            sqlResponseSection: document.getElementById('sql-response-section'),
+            sqlInsightCard: document.getElementById('sql-insight-card'),
+            sqlInsightContent: document.getElementById('sql-insight-content'),
+            sqlQueryCard: document.getElementById('sql-query-card'),
+            sqlQueryContent: document.getElementById('sql-query-content'),
+            sqlExplanation: document.getElementById('sql-explanation'),
+            sqlLearningCard: document.getElementById('sql-learning-card'),
+            sqlLearningContent: document.getElementById('sql-learning-content'),
+            sqlChartCard: document.getElementById('sql-chart-card'),
+            sqlChartImage: document.getElementById('sql-chart-image'),
+            sqlDataCard: document.getElementById('sql-data-card'),
+            sqlRowCount: document.getElementById('sql-row-count'),
+            sqlTableHead: document.getElementById('sql-table-head'),
+            sqlTableBody: document.getElementById('sql-table-body'),
+            sqlStatsCard: document.getElementById('sql-stats-card'),
+            sqlStatsContent: document.getElementById('sql-stats-content'),
+            sqlRawJson: document.getElementById('sql-raw-json')
+        };
+        
+        let selectedPdfFile = null;
+        let selectedImageFile = null;
+
+        // ========================
+        // Tab Navigation
+        // ========================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(`${btn.dataset.tab}-tab`).classList.add('active');
+            });
+        });
+
+        // ========================
+        // Health Check
+        // ========================
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/api/health`);
+                const data = await response.json();
+                elements.statusText.textContent = `✅ Connected • ${data.llm?.model || 'Ready'}`;
+                elements.statusIndicator.classList.add('connected');
+            } catch (error) {
+                elements.statusText.textContent = '❌ Backend not connected';
+                elements.statusIndicator.classList.add('disconnected');
+            }
+        }
+
+        // ========================
+        // UI Helpers
+        // ========================
+        function showLoading() {
+            elements.loading.classList.remove('hidden');
+            elements.responseSection.classList.add('hidden');
+        }
+
+        function hideLoading() {
+            elements.loading.classList.add('hidden');
+        }
+
+        function hideAllCards() {
+            elements.explanationCard.classList.add('hidden');
+            elements.keypointsCard.classList.add('hidden');
+            elements.quizCard.classList.add('hidden');
+            elements.flashcardsCard.classList.add('hidden');
+        }
+
+        function displayResponse(data) {
+            hideLoading();
+            hideAllCards();
+            elements.responseSection.classList.remove('hidden');
+            elements.rawJson.textContent = JSON.stringify(data, null, 2);
+
+            // Display explanation
+            if (data.explanation) {
+                elements.explanationCard.classList.remove('hidden');
+                const exp = data.explanation;
+                elements.explanationContent.innerHTML = `
+                    <p class="topic"><strong>Topic:</strong> ${exp.topic || 'N/A'}</p>
+                    <p class="difficulty-badge ${exp.difficulty}">${exp.difficulty || 'intermediate'}</p>
+                    <p>${exp.explanation || ''}</p>
+                    ${exp.example ? `<div class="example"><strong>Example:</strong> ${exp.example}</div>` : ''}
+                    ${exp.analogy ? `<div class="analogy"><strong>Analogy:</strong> ${exp.analogy}</div>` : ''}
+                `;
+
+                // Key points
+                if (exp.key_points && exp.key_points.length > 0) {
+                    elements.keypointsCard.classList.remove('hidden');
+                    elements.keypointsList.innerHTML = exp.key_points.map(p => `<li>${p}</li>`).join('');
+                }
+            }
+
+            // Display quiz
+            if (data.quiz && data.quiz.questions) {
+                elements.quizCard.classList.remove('hidden');
+                elements.quizContent.innerHTML = data.quiz.questions.map((q, i) => `
+                    <div class="quiz-question">
+                        <p><strong>Q${i + 1}:</strong> ${q.question}</p>
+                        <ul class="quiz-options">
+                            ${q.options.map(opt => `<li>${opt}</li>`).join('')}
+                        </ul>
+                        <details>
+                            <summary>Show Answer</summary>
+                            <p class="correct-answer">✅ ${q.correct_answer}</p>
+                            <p class="answer-explanation">${q.explanation || ''}</p>
+                        </details>
+                    </div>
+                `).join('');
+            }
+
+            // Display flashcards
+            if (data.flashcards && data.flashcards.flashcards) {
+                elements.flashcardsCard.classList.remove('hidden');
+                elements.flashcardsContent.innerHTML = data.flashcards.flashcards.map((f, i) => `
+                    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <span class="card-number">#${i + 1}</span>
+                                <p>${f.front}</p>
+                            </div>
+                            <div class="flashcard-back">
+                                <p>${f.back}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function displayError(message) {
+            hideLoading();
+            elements.responseSection.classList.remove('hidden');
+            hideAllCards();
+            elements.explanationCard.classList.remove('hidden');
+            elements.explanationContent.innerHTML = `<p class="error">❌ Error: ${message}</p>`;
+        }
+
+        // ========================
+        // Text Analysis
+        // ========================
+        async function analyzeText() {
+            const content = elements.textInput.value.trim();
+            if (!content) {
+                alert('Please enter some text to analyze.');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`${API_BASE}/api/text/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        content: content,
+                        difficulty: elements.difficulty.value,
+                        generate_quiz: elements.genQuiz.checked,
+                        generate_flashcards: elements.genFlashcards.checked
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResponse(data);
+                } else {
+                    displayError(data.detail || 'Analysis failed');
+                }
+            } catch (error) {
+                displayError(error.message);
+            }
+        }
+
+        // ========================
+        // PDF Analysis
+        // ========================
+        function setupPdfUpload() {
+            elements.pdfUploadArea.addEventListener('click', () => elements.pdfInput.click());
+            
+            elements.pdfUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                elements.pdfUploadArea.classList.add('dragover');
+            });
+
+            elements.pdfUploadArea.addEventListener('dragleave', () => {
+                elements.pdfUploadArea.classList.remove('dragover');
+            });
+
+            elements.pdfUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                elements.pdfUploadArea.classList.remove('dragover');
+                handlePdfSelect(e.dataTransfer.files[0]);
+            });
+
+            elements.pdfInput.addEventListener('change', (e) => {
+                handlePdfSelect(e.target.files[0]);
+            });
+        }
+
+        function handlePdfSelect(file) {
+            if (file && file.type === 'application/pdf') {
+                selectedPdfFile = file;
+                elements.pdfPreview.innerHTML = `📄 <strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB)`;
+                elements.analyzePdfBtn.disabled = false;
+            }
+        }
+
+        async function analyzePdf() {
+            if (!selectedPdfFile) return;
+
+            showLoading();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedPdfFile);
+                formData.append('difficulty', elements.pdfDifficulty.value);
+                formData.append('generate_quiz', elements.pdfQuiz.checked);
+                formData.append('generate_flashcards', elements.pdfFlashcards.checked);
+                formData.append('generate_summary', 'true');
+
+                const response = await fetch(`${API_BASE}/api/pdf/analyze`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResponse(data);
+                } else {
+                    displayError(data.detail || 'PDF analysis failed');
+                }
+            } catch (error) {
+                displayError(error.message);
+            }
+        }
+
+        // ========================
+        // Image Analysis
+        // ========================
+        function setupImageUpload() {
+            elements.imageUploadArea.addEventListener('click', () => elements.imageInput.click());
+            
+            elements.imageUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                elements.imageUploadArea.classList.add('dragover');
+            });
+
+            elements.imageUploadArea.addEventListener('dragleave', () => {
+                elements.imageUploadArea.classList.remove('dragover');
+            });
+
+            elements.imageUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                elements.imageUploadArea.classList.remove('dragover');
+                handleImageSelect(e.dataTransfer.files[0]);
+            });
+
+            elements.imageInput.addEventListener('change', (e) => {
+                handleImageSelect(e.target.files[0]);
+            });
+        }
+
+        function handleImageSelect(file) {
+            if (file && file.type.startsWith('image/')) {
+                selectedImageFile = file;
+                elements.imagePreview.innerHTML = `🖼️ <strong>${file.name}</strong> (${(file.size / 1024).toFixed(1)} KB)`;
+                elements.analyzeImageBtn.disabled = false;
+            }
+        }
+
+        async function analyzeImage() {
+            if (!selectedImageFile) return;
+            
+            const description = document.getElementById('image-description').value.trim();
+            if (!description) {
+                displayError('Please describe what is in the image. This helps the AI understand your content.');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedImageFile);
+                formData.append('description', description);
+                formData.append('difficulty', elements.imageDifficulty.value);
+                formData.append('generate_quiz', elements.imageQuiz.checked);
+
+                const response = await fetch(`${API_BASE}/api/image/analyze`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResponse(data);
+                } else {
+                    displayError(data.detail || 'Image analysis failed');
+                }
+            } catch (error) {
+                displayError(error.message);
+            }
+        }
+
+        // ========================
+        // SQL Analytics Functions
+        // ========================
+        
+        let datasetLoaded = false;
+        
+        function setupDatasetUpload() {
+            const uploadArea = elements.uploadArea;
+            const fileInput = elements.datasetFile;
+            
+            // Click to browse
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleDatasetSelect(e.dataTransfer.files[0]);
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                handleDatasetSelect(e.target.files[0]);
+            });
+            
+            // Clear dataset button
+            elements.clearDatasetBtn.addEventListener('click', clearDataset);
+        }
+        
+        function handleDatasetSelect(file) {
+            if (!file) return;
+            
+            const filename = file.name.toLowerCase();
+            if (!filename.endsWith('.csv') && !filename.endsWith('.xlsx') && !filename.endsWith('.xls')) {
+                alert('Please upload a CSV or Excel file (.csv, .xlsx, .xls)');
+                return;
+            }
+            
+            uploadDataset(file);
+        }
+        
+        async function uploadDataset(file) {
+            elements.datasetStatus.textContent = 'Uploading & analyzing schema...';
+            elements.datasetStatus.className = 'dataset-status loading';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const response = await fetch(`${API_BASE}/api/sql/upload-dataset`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    datasetLoaded = true;
+                    showDatasetInfo(file.name, data.info, data.schema);
+                    enableQuerySection();
+                    loadSchema();
+                    loadSampleQuestions();
+                } else {
+                    elements.datasetStatus.textContent = 'Upload failed: ' + (data.detail || 'Unknown error');
+                    elements.datasetStatus.className = 'dataset-status error';
+                }
+            } catch (error) {
+                elements.datasetStatus.textContent = 'Upload failed: ' + error.message;
+                elements.datasetStatus.className = 'dataset-status error';
+            }
+        }
+        
+        function showDatasetInfo(filename, info, schema = null) {
+            elements.datasetStatus.textContent = '✓ Dataset loaded';
+            elements.datasetStatus.className = 'dataset-status loaded';
+            
+            elements.uploadArea.classList.add('hidden');
+            elements.datasetInfo.classList.remove('hidden');
+            
+            elements.datasetName.textContent = filename;
+            elements.datasetRows.textContent = `Rows: ${info.row_count.toLocaleString()}`;
+            elements.datasetCols.textContent = `Columns: ${info.column_count}`;
+            
+            // Get schema from info if not provided separately
+            const schemaInfo = schema || info.schema || {};
+            const columnDetails = schemaInfo.column_details || schemaInfo.columns || [];
+            
+            // Display columns by category
+            displaySchemaCategory(
+                elements.numericColumns, 
+                elements.numericColsSection,
+                schemaInfo.numeric_columns || [],
+                columnDetails,
+                'numeric'
+            );
+            displaySchemaCategory(
+                elements.dateColumns, 
+                elements.dateColsSection,
+                schemaInfo.date_columns || [],
+                columnDetails,
+                'date'
+            );
+            displaySchemaCategory(
+                elements.textColumns, 
+                elements.textColsSection,
+                schemaInfo.text_columns || [],
+                columnDetails,
+                'text'
+            );
+            displaySchemaCategory(
+                elements.idColumns, 
+                elements.idColsSection,
+                schemaInfo.id_columns || [],
+                columnDetails,
+                'id'
+            );
+        }
+        
+        function displaySchemaCategory(container, section, columns, columnDetails, category) {
+            if (!columns || columns.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'flex';
+            container.innerHTML = columns.map(colName => {
+                const detail = columnDetails.find(c => c.name === colName) || {};
+                let tooltip = `${colName} (${detail.sql_type || 'TEXT'})`;
+                
+                if (category === 'numeric' && detail.mean_value !== null && detail.mean_value !== undefined) {
+                    tooltip += `\nRange: ${detail.min_value} - ${detail.max_value}\nAvg: ${detail.mean_value}`;
+                } else if (category === 'date' && detail.min_value) {
+                    tooltip += `\nRange: ${detail.min_value} to ${detail.max_value}`;
+                } else if (detail.sample_values && detail.sample_values.length > 0) {
+                    tooltip += `\nSamples: ${detail.sample_values.slice(0, 3).join(', ')}`;
+                }
+                
+                const pkBadge = detail.is_primary_key_candidate ? '<span class="pk-badge">PK</span>' : '';
+                
+                return `<span class="column-chip ${category}" title="${tooltip}">${colName}${pkBadge}</span>`;
+            }).join('');
+        }
+        
+        async function clearDataset() {
+            try {
+                await fetch(`${API_BASE}/api/sql/clear-dataset`, { method: 'DELETE' });
+            } catch (error) {
+                console.error('Failed to clear dataset:', error);
+            }
+            
+            datasetLoaded = false;
+            elements.datasetStatus.textContent = 'No dataset loaded';
+            elements.datasetStatus.className = 'dataset-status not-loaded';
+            
+            elements.uploadArea.classList.remove('hidden');
+            elements.datasetInfo.classList.add('hidden');
+            
+            elements.datasetFile.value = '';
+            
+            disableQuerySection();
+            elements.schemaContent.textContent = 'Upload a dataset to see its schema...';
+            elements.sampleQuestionsContainer.innerHTML = '';
+        }
+        
+        function enableQuerySection() {
+            elements.querySection.classList.remove('disabled');
+            elements.sqlQuestion.disabled = false;
+            elements.sqlDifficulty.disabled = false;
+            elements.showChart.disabled = false;
+            elements.explainSql.disabled = false;
+            elements.runSqlBtn.disabled = false;
+            elements.noDatasetMessage.classList.add('hidden');
+            elements.sqlQuestion.placeholder = "Ask questions like: 'Show me the top 10 rows' or 'What is the total count by category?'";
+        }
+        
+        function disableQuerySection() {
+            elements.querySection.classList.add('disabled');
+            elements.sqlQuestion.disabled = true;
+            elements.sqlDifficulty.disabled = true;
+            elements.showChart.disabled = true;
+            elements.explainSql.disabled = true;
+            elements.runSqlBtn.disabled = true;
+            elements.noDatasetMessage.classList.remove('hidden');
+            elements.sqlQuestion.value = '';
+            elements.sqlQuestion.placeholder = "Upload a dataset first, then ask questions like: 'Show me the top 10 rows' or 'What is the average value?'";
+        }
+        
+        async function checkDatasetStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/api/sql/dataset-status`);
+                const data = await response.json();
+                
+                if (data.has_dataset) {
+                    datasetLoaded = true;
+                    showDatasetInfo(data.info.filename || 'Dataset', data.info, data.schema);
+                    enableQuerySection();
+                    loadSchema();
+                    loadSampleQuestions();
+                }
+            } catch (error) {
+                console.error('Failed to check dataset status:', error);
+            }
+        }
+        
+        async function loadSchema() {
+            try {
+                const response = await fetch(`${API_BASE}/api/sql/schema`);
+                const data = await response.json();
+                elements.schemaContent.textContent = data.schema;
+            } catch (error) {
+                elements.schemaContent.textContent = 'Failed to load schema';
+            }
+        }
+        
+        async function loadSampleQuestions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/sql/sample-questions`);
+                const data = await response.json();
+                
+                elements.sampleQuestionsContainer.innerHTML = data.questions.map(q => `
+                    <button class="sample-q-btn" data-question="${q.question}" data-difficulty="${q.difficulty}">
+                        ${q.question}
+                        <span class="concept-tag">${q.concept}</span>
+                    </button>
+                `).join('');
+                
+                // Add click handlers
+                document.querySelectorAll('.sample-q-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        elements.sqlQuestion.value = btn.dataset.question;
+                        elements.sqlDifficulty.value = btn.dataset.difficulty;
+                    });
+                });
+            } catch (error) {
+                console.error('Failed to load sample questions:', error);
+            }
+        }
+        
+        async function runSqlQuery() {
+            const question = elements.sqlQuestion.value.trim();
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+            
+            showLoading();
+            hideAllCards();
+            elements.responseSection.classList.add('hidden');
+            elements.sqlResponseSection.classList.add('hidden');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/sql/query`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: question,
+                        difficulty: elements.sqlDifficulty.value,
+                        generate_chart: elements.showChart.checked,
+                        explain_sql: elements.explainSql.checked
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displaySqlResponse(data);
+                } else {
+                    displaySqlError(data.detail || 'Query failed');
+                }
+            } catch (error) {
+                displaySqlError(error.message);
+            }
+        }
+        
+        function displaySqlResponse(data) {
+            hideLoading();
+            elements.sqlResponseSection.classList.remove('hidden');
+            elements.sqlRawJson.textContent = JSON.stringify(data, null, 2);
+            
+            // Business Insight
+            if (data.analytics?.insight) {
+                elements.sqlInsightContent.innerHTML = `
+                    <p class="insight-text">${data.analytics.insight}</p>
+                `;
+            }
+            
+            // Generated SQL
+            elements.sqlQueryContent.textContent = data.sql;
+            
+            // SQL Explanation
+            if (data.learning?.sql_explanation) {
+                elements.sqlExplanation.innerHTML = `
+                    <p class="sql-explain-text">${data.learning.sql_explanation}</p>
+                `;
+            }
+            
+            // Learning Tip
+            if (data.learning?.learning_tip) {
+                elements.sqlLearningCard.classList.remove('hidden');
+                elements.sqlLearningContent.innerHTML = `
+                    <p class="learning-tip">💡 ${data.learning.learning_tip}</p>
+                `;
+            }
+            
+            // Chart
+            if (data.analytics?.chart) {
+                elements.sqlChartCard.classList.remove('hidden');
+                elements.sqlChartImage.src = `data:image/png;base64,${data.analytics.chart}`;
+            }
+            
+            // Row count
+            elements.sqlRowCount.textContent = `(${data.row_count} rows)`;
+            
+            // Data Table
+            if (data.columns && data.data) {
+                // Header
+                elements.sqlTableHead.innerHTML = `
+                    <tr>${data.columns.map(col => `<th>${col}</th>`).join('')}</tr>
+                `;
+                
+                // Body (limit to 50 rows for display)
+                const displayData = data.data.slice(0, 50);
+                elements.sqlTableBody.innerHTML = displayData.map(row => `
+                    <tr>${data.columns.map(col => `<td>${formatValue(row[col])}</td>`).join('')}</tr>
+                `).join('');
+                
+                if (data.data.length > 50) {
+                    elements.sqlTableBody.innerHTML += `
+                        <tr><td colspan="${data.columns.length}" class="more-rows">... and ${data.data.length - 50} more rows</td></tr>
+                    `;
+                }
+            }
+            
+            // Stats
+            if (data.analytics?.summary?.stats?.numeric_stats) {
+                const numStats = data.analytics.summary.stats.numeric_stats;
+                if (Object.keys(numStats).length > 0) {
+                    elements.sqlStatsCard.classList.remove('hidden');
+                    elements.sqlStatsContent.innerHTML = Object.entries(numStats).map(([col, stats]) => `
+                        <div class="stat-item">
+                            <strong>${col}:</strong>
+                            Min: ${formatValue(stats.min)} | 
+                            Max: ${formatValue(stats.max)} | 
+                            Avg: ${formatValue(stats.mean)} | 
+                            Sum: ${formatValue(stats.sum)}
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+        
+        function formatValue(val) {
+            if (val === null || val === undefined) return '-';
+            if (typeof val === 'number') {
+                return val % 1 === 0 ? val.toLocaleString() : val.toLocaleString(undefined, {maximumFractionDigits: 2});
+            }
+            return val;
+        }
+        
+        function displaySqlError(message) {
+            hideLoading();
+            elements.sqlResponseSection.classList.remove('hidden');
+            elements.sqlInsightContent.innerHTML = `<p class="error">❌ Error: ${message}</p>`;
+            elements.sqlQueryContent.textContent = '';
+            elements.sqlExplanation.innerHTML = '';
+            elements.sqlTableHead.innerHTML = '';
+            elements.sqlTableBody.innerHTML = '';
+            elements.sqlChartCard.classList.add('hidden');
+            elements.sqlLearningCard.classList.add('hidden');
+            elements.sqlStatsCard.classList.add('hidden');
+        }
+
+        // ========================
+        // Event Listeners
+        // ========================
+        elements.analyzeTextBtn.addEventListener('click', analyzeText);
+        elements.analyzePdfBtn.addEventListener('click', analyzePdf);
+        elements.analyzeImageBtn.addEventListener('click', analyzeImage);
+        elements.runSqlBtn.addEventListener('click', runSqlQuery);
+
+        // Allow Enter+Ctrl to submit text
+        elements.textInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') analyzeText();
+        });
+        
+        elements.sqlQuestion.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') runSqlQuery();
+        });
+
+        // ========================
+        // Initialize
+        // ========================
+        checkHealth();
+        setupPdfUpload();
+        setupImageUpload();
+        setupDatasetUpload();
+        checkDatasetStatus();
+    </script>
+</body>
+</html>
